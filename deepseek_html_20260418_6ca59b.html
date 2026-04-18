@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🤖 Robots.txt Tester · DeepSeek</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+    }
+
+    body {
+      background: linear-gradient(145deg, #f6f9fc 0%, #e6f0f5 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      padding: 20px;
+      margin: 0;
+    }
+
+    .tester-card {
+      max-width: 1300px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(72, 148, 199, 0.2);
+      border-radius: 36px;
+      box-shadow: 0 20px 40px -10px rgba(2, 50, 77, 0.2), 0 6px 12px rgba(0, 20, 40, 0.08);
+      padding: 28px 30px 34px;
+      transition: all 0.2s ease;
+    }
+
+    h1 {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 600;
+      font-size: 2.1rem;
+      letter-spacing: -0.02em;
+      color: #0a2a44;
+      margin-top: 2px;
+      margin-bottom: 16px;
+      border-bottom: 2px solid rgba(23, 99, 148, 0.18);
+      padding-bottom: 20px;
+    }
+
+    h1 span {
+      background: #0a2a44;
+      color: white;
+      font-size: 0.9rem;
+      font-weight: 500;
+      padding: 4px 12px;
+      border-radius: 40px;
+      margin-left: 8px;
+      opacity: 0.8;
+    }
+
+    .two-columns {
+      display: grid;
+      grid-template-columns: 1.2fr 1.8fr;
+      gap: 24px;
+    }
+
+    @media (max-width: 780px) {
+      .two-columns {
+        grid-template-columns: 1fr;
+        gap: 28px;
+      }
+    }
+
+    /* left panel – input area */
+    .input-panel {
+      background: #ffffffd6;
+      border-radius: 24px;
+      padding: 22px 22px 24px;
+      box-shadow: inset 0 1px 3px rgba(0,0,0,0.02), 0 8px 18px -6px rgba(0, 40, 70, 0.08);
+      border: 1px solid #ffffff;
+    }
+
+    .section-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      color: #1e4e6f;
+      margin-bottom: 10px;
+      font-size: 1.1rem;
+    }
+
+    .section-label i {
+      font-size: 1.4rem;
+    }
+
+    textarea {
+      width: 100%;
+      padding: 16px 18px;
+      font-family: 'SF Mono', 'Menlo', 'Monaco', 'Cascadia Code', 'Consolas', monospace;
+      font-size: 14px;
+      line-height: 1.5;
+      background: #fbfdff;
+      border: 1.5px solid #cbdde8;
+      border-radius: 20px;
+      resize: vertical;
+      min-height: 190px;
+      color: #152b3c;
+      transition: border 0.15s, box-shadow 0.15s;
+      box-shadow: inset 0 2px 4px rgba(0,20,30,0.02);
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: #1e7ea5;
+      box-shadow: 0 0 0 3px rgba(30, 126, 165, 0.15), inset 0 1px 3px #fff;
+      background: #ffffff;
+    }
+
+    .url-input-group {
+      margin-top: 22px;
+      margin-bottom: 24px;
+    }
+
+    .url-row {
+      display: flex;
+      align-items: center;
+      background: #fbfdff;
+      border: 1.5px solid #cbdde8;
+      border-radius: 48px;
+      padding: 2px 2px 2px 20px;
+      transition: border 0.15s, box-shadow 0.15s;
+    }
+    .url-row:focus-within {
+      border-color: #1e7ea5;
+      box-shadow: 0 0 0 3px rgba(30, 126, 165, 0.12);
+      background: white;
+    }
+
+    .url-row label {
+      font-weight: 500;
+      color: #1e4e6f;
+      margin-right: 8px;
+      font-size: 0.95rem;
+      white-space: nowrap;
+    }
+
+    .url-row input {
+      flex: 1;
+      padding: 14px 8px 14px 4px;
+      border: none;
+      background: transparent;
+      font-family: 'SF Mono', 'Menlo', monospace;
+      font-size: 15px;
+      color: #0a2a44;
+      outline: none;
+    }
+
+    .url-row button {
+      background: #0a2a44;
+      border: none;
+      color: white;
+      font-weight: 600;
+      padding: 12px 26px;
+      border-radius: 40px;
+      font-size: 1rem;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      transition: 0.18s;
+      box-shadow: 0 6px 14px rgba(10, 42, 68, 0.25);
+      border: 1px solid #1e4e6f;
+      margin: 0;
+      white-space: nowrap;
+    }
+
+    .url-row button:hover {
+      background: #1e4e6f;
+      transform: scale(1.01);
+      box-shadow: 0 8px 18px rgba(10, 42, 68, 0.3);
+    }
+
+    .url-row button:active {
+      background: #052136;
+      transform: scale(0.99);
+    }
+
+    .agent-selector {
+      margin: 20px 0 8px;
+    }
+
+    .agent-selector label {
+      font-weight: 600;
+      color: #1e4e6f;
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    .agent-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .agent-btn {
+      background: #eef4fa;
+      border: 1.5px solid #b6d0e2;
+      color: #1a445b;
+      padding: 8px 18px;
+      border-radius: 40px;
+      font-weight: 500;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.15s;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+    }
+
+    .agent-btn.active {
+      background: #0a2a44;
+      border-color: #0a2a44;
+      color: white;
+      box-shadow: 0 6px 12px rgba(10,42,68,0.2);
+    }
+
+    .agent-btn:hover {
+      background: #d1e2f0;
+      border-color: #7fa1bc;
+    }
+
+    .preset-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+
+    .preset-btn {
+      background: transparent;
+      border: 1.5px dashed #7fa1bc;
+      color: #1e4e6f;
+      padding: 8px 16px;
+      border-radius: 40px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .preset-btn:hover {
+      background: #d9e6f2;
+      border: 1.5px solid #1e7ea5;
+    }
+
+    /* right panel – results */
+    .result-panel {
+      background: #ffffffd6;
+      border-radius: 24px;
+      padding: 22px 22px 24px;
+      border: 1px solid #ffffff;
+      box-shadow: inset 0 1px 3px rgba(0,0,0,0.02), 0 8px 18px -6px rgba(0, 40, 70, 0.08);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 8px 18px;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 1.3rem;
+      margin-bottom: 16px;
+      align-self: flex-start;
+      background: #eef4fa;
+      color: #1a445b;
+      border-left: 5px solid #7fa1bc;
+    }
+
+    .status-badge.allowed {
+      background: #e2f3e4;
+      color: #0f542b;
+      border-left-color: #1e9c50;
+    }
+
+    .status-badge.disallowed {
+      background: #fee9e7;
+      color: #ac2c1e;
+      border-left-color: #d1453a;
+    }
+
+    .explain-box {
+      background: #f2f8ff;
+      border-radius: 20px;
+      padding: 18px 20px;
+      border: 1px solid #c8ddec;
+      margin: 18px 0 14px;
+      font-size: 0.98rem;
+      color: #153e57;
+    }
+
+    .matched-rule {
+      font-family: 'SF Mono', monospace;
+      background: #ffffffb0;
+      padding: 4px 12px;
+      border-radius: 40px;
+      display: inline-block;
+      margin-top: 6px;
+      border: 1px solid #b6d0e2;
+    }
+
+    .log-area {
+      background: #0f1e2b;
+      color: #cde1f0;
+      padding: 18px 20px;
+      border-radius: 20px;
+      font-family: 'SF Mono', 'Menlo', monospace;
+      font-size: 13.5px;
+      line-height: 1.6;
+      max-height: 200px;
+      overflow-y: auto;
+      margin-top: 8px;
+      border: 1px solid #1e4a63;
+      box-shadow: inset 0 4px 8px #0000001a;
+    }
+
+    .log-line {
+      white-space: pre-wrap;
+      word-break: break-all;
+      border-bottom: 1px solid #1e4a6340;
+      padding: 4px 0;
+    }
+
+    .log-line:last-child {
+      border-bottom: none;
+    }
+
+    .action-hint {
+      margin-top: 8px;
+      color: #3a6b8a;
+      font-size: 0.9rem;
+    }
+
+    .footer-note {
+      margin-top: 20px;
+      text-align: right;
+      color: #4d799b;
+      font-size: 0.85rem;
+      border-top: 1px solid #b8d0e2;
+      padding-top: 16px;
+    }
+
+    .error-text {
+      color: #bc2e1d;
+      font-weight: 500;
+    }
+
+    button {
+      user-select: none;
+    }
+  </style>
+</head>
+<body>
+<div class="tester-card">
+  <h1>
+    🤖 Robots.txt Tester 
+    <span>DeepSeek</span>
+  </h1>
+
+  <div class="two-columns">
+    <!-- LEFT: INPUTS -->
+    <div class="input-panel">
+      <div class="section-label">
+        <i>📄</i> robots.txt content
+      </div>
+      <textarea id="robotsTxtInput" placeholder="User-agent: *&#10;Disallow: /private/&#10;Allow: /public/&#10;...">User-agent: *
+Disallow: /admin/
+Disallow: /secret
+Allow: /public/
+Allow: /search
+
+User-agent: Googlebot
+Disallow: /no-google/
+Allow: /special/
+
+User-agent: BadBot
+Disallow: /
+
+Sitemap: https://example.com/sitemap.xml</textarea>
+      
+      <div class="url-input-group">
+        <div class="section-label" style="margin-bottom: 8px;">
+          <i>🔗</i> URL to test
+        </div>
+        <div class="url-row">
+          <label for="testUrl">https://example.com</label>
+          <input type="text" id="testUrl" value="/admin/config" placeholder="/path or full URL" spellcheck="false">
+          <button id="testBtn">⟳ Test</button>
+        </div>
+        <div class="action-hint">
+          ⚡ Enter relative path (e.g., /admin) or full URL
+        </div>
+      </div>
+
+      <div class="agent-selector">
+        <label>🕵️ User-agent</label>
+        <div class="agent-buttons" id="agentGroup">
+          <button class="agent-btn active" data-agent="*">* (All)</button>
+          <button class="agent-btn" data-agent="Googlebot">Googlebot</button>
+          <button class="agent-btn" data-agent="Bingbot">Bingbot</button>
+          <button class="agent-btn" data-agent="BadBot">BadBot</button>
+          <button class="agent-btn" data-agent="DeepSeekBot">DeepSeekBot</button>
+        </div>
+      </div>
+
+      <div>
+        <label style="display: flex; align-items: center; gap: 8px; font-weight: 500; margin: 14px 0 6px; color: #1e4e6f;">
+          <span>⚙️ Custom UA</span>
+          <input type="text" id="customUaInput" placeholder="e.g. MyCrawler/1.0" style="flex:1; padding: 8px 14px; border-radius: 40px; border:1.5px solid #cbdde8; background:white; font-size:0.9rem;">
+        </label>
+      </div>
+
+      <div class="preset-row">
+        <button class="preset-btn" id="loadSimplePreset">📁 Simple rules</button>
+        <button class="preset-btn" id="loadComplexPreset">🧩 Complex rules</button>
+        <button class="preset-btn" id="clearRobotsBtn">🧹 Clear</button>
+      </div>
+    </div>
+
+    <!-- RIGHT: RESULTS & LOGS -->
+    <div class="result-panel">
+      <div style="display: flex; align-items: center; justify-content: space-between;">
+        <div class="section-label"><i>📋</i> Test result</div>
+        <div id="statusBadge" class="status-badge">—</div>
+      </div>
+      
+      <div id="resultExplanation" class="explain-box">
+        Enter a URL and click <strong>Test</strong>.
+      </div>
+
+      <div style="font-weight: 600; margin: 8px 0 4px; color: #1e4e6f;">
+        <span>📌 Matched rule</span>
+      </div>
+      <div id="matchedRuleDisplay" class="matched-rule" style="margin-bottom: 14px;">
+        —
+      </div>
+
+      <div style="font-weight: 600; margin-top: 6px; margin-bottom: 6px; color: #1e4e6f;">
+        <span>📜 Parsing log</span>
+      </div>
+      <div id="logContainer" class="log-area">
+        <div class="log-line">🟢 Ready. Load default robots.txt.</div>
+      </div>
+      
+      <div style="margin-top: 12px; display: flex; gap: 12px; justify-content: flex-end;">
+        <button id="testWithCurrentBtn" style="background: transparent; border: 1.5px solid #1e7ea5; color:#1e4e6f; padding: 8px 18px; border-radius: 40px; font-weight:500;">↻ Re-test</button>
+      </div>
+    </div>
+  </div>
+  <div class="footer-note">
+    ⚡ DeepSeek Robots.txt Parser · RFC 9309 style · matches longest path prefix
+  </div>
+</div>
+
+<script>
+  (function(){
+    "use strict";
+
+    // DOM elements
+    const robotsTextarea = document.getElementById('robotsTxtInput');
+    const testUrlInput = document.getElementById('testUrl');
+    const testBtn = document.getElementById('testBtn');
+    const retestBtn = document.getElementById('testWithCurrentBtn');
+    const statusBadge = document.getElementById('statusBadge');
+    const explanationDiv = document.getElementById('resultExplanation');
+    const matchedRuleDisplay = document.getElementById('matchedRuleDisplay');
+    const logContainer = document.getElementById('logContainer');
+    const agentButtons = document.querySelectorAll('.agent-btn');
+    const customUaInput = document.getElementById('customUaInput');
+    
+    // Preset buttons
+    const simplePresetBtn = document.getElementById('loadSimplePreset');
+    const complexPresetBtn = document.getElementById('loadComplexPreset');
+    const clearRobotsBtn = document.getElementById('clearRobotsBtn');
+
+    // State
+    let currentLogs = [];
+    let lastResult = { allowed: true, matched: '', explanation: '' };
+
+    // ----- Helper: add log line (also updates UI)
+    function addLog(message, type = 'info') {
+      const prefix = {
+        info: '🔹',
+        warn: '⚠️',
+        success: '✅',
+        error: '❌',
+        rule: '📌'
+      }[type] || '•';
+      const line = `${prefix} ${message}`;
+      currentLogs.push(line);
+      renderLogs();
+    }
+
+    function clearLogs() {
+      currentLogs = [];
+      renderLogs();
+    }
+
+    function renderLogs() {
+      if (currentLogs.length === 0) {
+        logContainer.innerHTML = '<div class="log-line">🟢 Log ready.</div>';
+        return;
+      }
+      logContainer.innerHTML = currentLogs.map(msg => `<div class="log-line">${escapeHtml(msg)}</div>`).join('');
+      logContainer.scrollTop = logContainer.scrollHeight;
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // ----- Get selected user agent (priority: custom input > active button)
+    function getSelectedUserAgent() {
+      const custom = customUaInput.value.trim();
+      if (custom !== '') return custom;
+      const activeBtn = document.querySelector('.agent-btn.active');
+      return activeBtn ? activeBtn.getAttribute('data-agent') : '*';
+    }
+
+    // ----- Core parser: returns { allowed, matchedRule, specificAgent, explanation }
+    function testRobots(robotsTxt, targetPath, userAgent) {
+      // Normalize path: ensure starts with '/'
+      let path = targetPath.trim();
+      if (path === '') path = '/';
+      // If full URL given, extract pathname
+      try {
+        if (path.includes('://') || path.startsWith('//')) {
+          const urlObj = new URL(path, 'https://example.com'); // base just for parsing
+          path = urlObj.pathname;
+        }
+      } catch (e) { /* ignore */ }
+      if (!path.startsWith('/')) path = '/' + path;
+      
+      addLog(`Testing path: "${path}" with User-agent: "${userAgent}"`, 'info');
+
+      // parse robots.txt
+      const lines = robotsTxt.split(/\r?\n/);
+      const groups = []; // { userAgents: [], rules: [] }  rules: {type:'allow'|'disallow', path, raw}
+      let currentGroup = { userAgents: [], rules: [] };
+      
+      for (let rawLine of lines) {
+        let line = rawLine.trim();
+        // ignore comments and empty lines
+        if (line === '' || line.startsWith('#')) continue;
+        
+        // split field and value
+        const colonIndex = line.indexOf(':');
+        if (colonIndex === -1) continue;
+        const field = line.substring(0, colonIndex).trim().toLowerCase();
+        const value = line.substring(colonIndex + 1).trim();
+        if (value === '') continue;
+        
+        if (field === 'user-agent') {
+          // if current group has user-agents, push and start new
+          if (currentGroup.userAgents.length > 0 || currentGroup.rules.length > 0) {
+            groups.push(currentGroup);
+            currentGroup = { userAgents: [], rules: [] };
+          }
+          currentGroup.userAgents.push(value);
+        } else if (field === 'allow' || field === 'disallow') {
+          // if no user-agent declared yet, it's global (*)
+          if (currentGroup.userAgents.length === 0) {
+            // but if there are rules already and no UA, it's the default group.
+            // We'll handle as group with '*'
+          }
+          // push rule
+          currentGroup.rules.push({
+            type: field, // 'allow' or 'disallow'
+            path: value,
+            raw: rawLine
+          });
+        } else if (field === 'sitemap') {
+          // ignore for testing
+        }
+        // other fields ignored
+      }
+      // push last group
+      if (currentGroup.userAgents.length > 0 || currentGroup.rules.length > 0) {
+        groups.push(currentGroup);
+      }
+      
+      // ensure there's at least a default group if empty
+      if (groups.length === 0) {
+        groups.push({ userAgents: ['*'], rules: [] });
+      }
+      
+      addLog(`Parsed ${groups.length} user-agent group(s)`, 'info');
+      
+      // Find the most specific matching group for the user agent
+      let bestGroup = null;
+      let bestScore = -1;
+      
+      for (let group of groups) {
+        let uaList = group.userAgents;
+        if (uaList.length === 0) uaList = ['*']; // implicit *
+        for (let ua of uaList) {
+          let score = 0;
+          if (ua === '*' && userAgent === '*') score = 1;
+          else if (ua === '*') score = 0.5;
+          else if (ua.toLowerCase() === userAgent.toLowerCase()) score = 2;
+          else if (userAgent.toLowerCase().includes(ua.toLowerCase()) && ua.length > 0) score = 1.2;
+          else continue;
+          
+          if (score > bestScore) {
+            bestScore = score;
+            bestGroup = group;
+          }
+        }
+      }
+      
+      if (!bestGroup) {
+        // fallback to first group
+        bestGroup = groups[0];
+        addLog(`No explicit match for UA "${userAgent}", using first group`, 'warn');
+      } else {
+        addLog(`Matched group with UA: ${bestGroup.userAgents.join(', ') || '*'}`, 'success');
+      }
+      
+      // sort rules: longer path first, then disallow before allow (standard tie-breaker)
+      const rules = [...bestGroup.rules];
+      rules.sort((a, b) => {
+        if (a.path.length !== b.path.length) return b.path.length - a.path.length;
+        // disallow wins over allow when same length
+        if (a.type === 'disallow' && b.type === 'allow') return -1;
+        if (a.type === 'allow' && b.type === 'disallow') return 1;
+        return 0;
+      });
+      
+      let matchedRule = null;
+      let allowed = true; // default allowed
+      
+      for (let rule of rules) {
+        const rulePath = rule.path;
+        // empty Disallow means nothing disallowed, but sometimes treated as allow all.
+        // According to spec: "Disallow:" (empty) means nothing disallowed.
+        if (rule.type === 'disallow' && rulePath === '') {
+          // special: empty disallow has no effect
+          continue;
+        }
+        if (rule.type === 'allow' && rulePath === '') {
+          // empty allow -> same, no effect
+          continue;
+        }
+        
+        // Check if path starts with rulePath
+        let matches = false;
+        if (rulePath === '/') {
+          matches = true; // matches everything
+        } else {
+          // RFC: path prefix match, case-sensitive (we use as-is)
+          // Ensure we compare path with trailing considerations? 
+          // Simple: path.startsWith(rulePath) but we must be careful: /foo should match /foo and /foo/bar, not /foobar
+          if (path === rulePath) matches = true;
+          else if (path.startsWith(rulePath)) {
+            // ensure it's a path segment boundary
+            const nextChar = path.charAt(rulePath.length);
+            if (nextChar === '/' || nextChar === '' || rulePath.endsWith('/')) {
+              matches = true;
+            } else {
+              // e.g. rule /foo , path /foobar -> no match
+              matches = false;
+            }
+          }
+        }
+        
+        if (matches) {
+          matchedRule = rule;
+          allowed = (rule.type === 'allow');
+          break;
+        }
+      }
+      
+      let explanation = '';
+      let matchedStr = '';
+      if (matchedRule) {
+        matchedStr = `${matchedRule.type}: ${matchedRule.path}`;
+        explanation = `Path "${path}" ${allowed ? 'ALLOWED' : 'DISALLOWED'} by rule "${matchedRule.raw}"`;
+        addLog(`Rule matched: ${matchedRule.raw} → ${allowed ? 'ALLOW' : 'DISALLOW'}`, allowed ? 'success' : 'error');
+      } else {
+        matchedStr = 'No matching rule (allowed by default)';
+        explanation = `No rule matched for "${path}". Default: ALLOWED.`;
+        addLog(`No rule matched, default allow.`, 'info');
+        allowed = true;
+      }
+      
+      return { allowed, matchedRule: matchedStr, explanation, specificAgent: bestGroup?.userAgents?.join(',') || '*' };
+    }
+
+    // ----- Update UI with result
+    function updateResultUI(result) {
+      const { allowed, matchedRule, explanation } = result;
+      statusBadge.textContent = allowed ? '✅ ALLOWED' : '⛔ DISALLOWED';
+      statusBadge.className = `status-badge ${allowed ? 'allowed' : 'disallowed'}`;
+      explanationDiv.textContent = explanation;
+      matchedRuleDisplay.textContent = matchedRule || '—';
+    }
+
+    // ----- Perform test from current inputs
+    function performTest() {
+      const robotsTxt = robotsTextarea.value;
+      const rawUrl = testUrlInput.value.trim();
+      const userAgent = getSelectedUserAgent();
+      
+      clearLogs();
+      addLog(`🤖 Testing with User-Agent: "${userAgent}"`, 'info');
+      
+      if (rawUrl === '') {
+        addLog('⚠️ URL is empty, using "/"', 'warn');
+      }
+      
+      try {
+        const result = testRobots(robotsTxt, rawUrl || '/', userAgent);
+        lastResult = result;
+        updateResultUI(result);
+        addLog(`🏁 Result: ${result.allowed ? 'ALLOWED' : 'DISALLOWED'}`, result.allowed ? 'success' : 'error');
+      } catch (e) {
+        addLog(`❌ Error: ${e.message}`, 'error');
+        statusBadge.textContent = '⚠️ ERROR';
+        statusBadge.className = 'status-badge';
+        explanationDiv.textContent = 'Parser error. Check console.';
+      }
+    }
+
+    // ----- Event listeners
+    testBtn.addEventListener('click', performTest);
+    retestBtn.addEventListener('click', performTest);
+    
+    // Agent selection
+    agentButtons.forEach(btn => {
+      btn.addEventListener('click', function() {
+        agentButtons.forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+        // clear custom input when picking preset
+        customUaInput.value = '';
+        // optional: immediate re-test? not automatic, user can click test
+      });
+    });
+    
+    // If user types in custom UA, deactivate preset buttons
+    customUaInput.addEventListener('input', function() {
+      if (this.value.trim() !== '') {
+        agentButtons.forEach(b => b.classList.remove('active'));
+      }
+    });
+    
+    // Presets
+    simplePresetBtn.addEventListener('click', function() {
+      robotsTextarea.value = `User-agent: *\nDisallow: /private/\nAllow: /public/\n\nUser-agent: Googlebot\nDisallow: /no-bots/\nAllow: /`;
+      addLog('📁 Loaded simple preset', 'info');
+    });
+    
+    complexPresetBtn.addEventListener('click', function() {
+      robotsTextarea.value = `# Complex example\nUser-agent: *\nDisallow: /admin/\nDisallow: /secret\nAllow: /secret/public\nAllow: /search\n\nUser-agent: Googlebot\nDisallow: /no-google\nAllow: /\nCrawl-delay: 2\n\nUser-agent: Bingbot\nDisallow: /tmp\nDisallow: /archive\n\nUser-agent: BadBot\nDisallow: /\n\nSitemap: https://site.com/sitemap.xml`;
+      addLog('🧩 Loaded complex rules', 'info');
+    });
+    
+    clearRobotsBtn.addEventListener('click', function() {
+      robotsTextarea.value = '';
+      addLog('🧹 Cleared robots.txt', 'info');
+    });
+
+    // On page load, initial test (display defaults)
+    window.addEventListener('DOMContentLoaded', () => {
+      clearLogs();
+      addLog('🟢 Ready. Default robots.txt loaded. Click Test.', 'success');
+      // perform initial test to show result
+      setTimeout(() => {
+        performTest();
+      }, 20);
+    });
+
+    // Additional: allow Enter in URL field to trigger test
+    testUrlInput.addEventListener('keypress', (e) => {
+      if(e.key === 'Enter') {
+        e.preventDefault();
+        performTest();
+      }
+    });
+
+  })();
+</script>
+</body>
+</html>
